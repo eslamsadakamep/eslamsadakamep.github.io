@@ -136,10 +136,311 @@ html, body, #root { margin: 0; min-height: 100%; background: #0b1b2e; }
 .fo-social a{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;border:1px solid rgba(201,162,75,.5);color:var(--gold);transition:background .28s ease,color .28s ease,border-color .28s ease,transform .28s ease}
 .fo-social a:hover{background:var(--gold);color:#0b1b2e;border-color:var(--gold);transform:translateY(-3px)}
 .fo-social svg{width:25px;height:25px;display:block;fill:currentColor}
+
+/* ==========================================================================
+   refined motion layer (v5)
+   ========================================================================== */
+.fo{--ease:cubic-bezier(.16,1,.3,1);--ease-2:cubic-bezier(.22,.61,.36,1);--gold3:#f6e3b0}
+
+/* film grain */
+.fo-grain{position:fixed;inset:0;z-index:58;pointer-events:none;opacity:.05;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px 180px;animation:fo-grain 1.2s steps(3) infinite}
+
+/* scroll progress hairline */
+.fo-progress{position:fixed;left:0;top:0;width:100%;height:2px;z-index:66;pointer-events:none}
+.fo-progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(201,162,75,.15),var(--gold) 45%,var(--gold3));will-change:transform}
+
+/* custom pointer (fine pointers only) */
+.fo-cursor,.fo-dot{position:fixed;left:0;top:0;z-index:72;pointer-events:none;border-radius:50%;opacity:0;will-change:transform}
+.fo-cursor{width:40px;height:40px;margin:-20px 0 0 -20px;border:1px solid rgba(230,195,110,.45);transition:opacity .35s var(--ease-2),background-color .45s,border-color .45s}
+.fo-dot{width:4px;height:4px;margin:-2px 0 0 -2px;background:var(--gold3);transition:opacity .35s var(--ease-2)}
+.fo.is-cursor .fo-cursor,.fo.is-cursor .fo-dot{opacity:1}
+.fo-cursor.is-hot{border-color:rgba(230,195,110,.85);background-color:rgba(230,195,110,.06)}
+@media (hover:none),(pointer:coarse){.fo-cursor,.fo-dot{display:none}}
+
+/* hero choreography */
+.fo-hero::before{content:"";position:absolute;right:-18%;top:-24%;width:min(920px,120vw);height:min(920px,120vw);pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(201,162,75,.13),rgba(201,162,75,0) 62%);animation:fo-breathe 16s ease-in-out infinite alternate}
+.fo-svg{animation:none;opacity:.42;transform-origin:82% 42%;will-change:transform;transition:opacity 1.6s var(--ease)}
+.fo-hero-in{will-change:transform}
+.fo-kicker.fo-line>span{animation-delay:.08s;animation-duration:.95s;animation-timing-function:var(--ease)}
+.fo-name .fo-line>span{animation:none}
+.fo-name .fo-line>span{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:inherit!important}
+.fo-name .fo-line span.fo-ch{display:inline-block;background:linear-gradient(178deg,#ffffff 32%,#ccd6e2);-webkit-background-clip:text;background-clip:text;color:transparent;
+  transform:translate3d(0,112%,0) rotate(2.2deg);opacity:0;animation:fo-ch 1.3s var(--ease) both;
+  animation-delay:calc(.2s + var(--ci,0) * 42ms + var(--cd,0ms))}
+.fo-rule{animation-duration:1.5s;animation-delay:.62s;animation-timing-function:var(--ease)}
+.fo-lead.fo-line{overflow:visible}
+.fo-lead.fo-line>span{animation:fo-rise 1.05s var(--ease) .72s both}
+.fo-fadeup{animation:fo-rise 1s var(--ease) .88s both}
+.fo-scroll i{animation-duration:2.6s;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+
+/* schematic retime: slower, more deliberate draw */
+.fo-pipe{animation-duration:2.9s;animation-timing-function:var(--ease)}
+.fo-d1{animation-delay:.35s}.fo-d2{animation-delay:.55s}.fo-d6{animation-delay:1.25s}
+.fo-flow{animation:fo-fade .9s 2.6s forwards,fo-flowmove 2.1s 2.6s linear infinite}
+.fo-fade{animation-duration:1.1s}
+.fo-fade.fo-d3{animation-delay:1s}.fo-fade.fo-d4{animation-delay:1.2s}.fo-fade.fo-d5{animation-delay:1.4s}.fo-fade.fo-d7{animation-delay:2.1s}
+.fo-spin{animation-duration:5.5s}
+
+/* marquee is driven by JS so it can react to scroll velocity */
+.fo-track{animation:none;will-change:transform}
+.fo-set span{transition:color .4s var(--ease-2)}
+.fo-marquee:hover .fo-set span{color:#dfe6ee}
+
+/* headings: word masks */
+.fo-w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.24em;margin-bottom:-.24em}
+.fo-w>span{display:inline-block;transform:translate3d(0,135%,0);transition:transform 1.1s var(--ease);transition-delay:calc(var(--wi,0) * 52ms)}
+.fo-js .is-in .fo-w>span{transform:none}
+
+/* eyebrows track in */
+.fo-js .fo-eyebrow{opacity:0;letter-spacing:.46em;transition:opacity .9s var(--ease),letter-spacing 1.3s var(--ease)}
+.fo-js .is-in .fo-eyebrow{opacity:1;letter-spacing:.26em}
+
+/* scroll reveal, refined */
+.fo-js .fo-rv{opacity:0;transform:translate3d(0,26px,0);filter:blur(6px);
+  transition:opacity .95s var(--ease),transform 1.1s var(--ease),filter 1s var(--ease);transition-delay:calc(var(--i,0) * 90ms)}
+.fo-js .fo-rv.is-in{opacity:1;transform:none;filter:blur(0)}
+.fo-js .fo-head.fo-rv{opacity:1;transform:none;filter:none;transition:none}
+
+/* cards: pointer spotlight + hairline draw */
+.fo-card{--mx:50%;--my:0%}
+.fo-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .55s var(--ease-2);
+  background:radial-gradient(340px circle at var(--mx) var(--my),rgba(230,195,110,.13),rgba(230,195,110,0) 62%)}
+.fo-card:hover::after{opacity:1}
+.fo-card .fo-num{transition:color .45s var(--ease-2),letter-spacing .45s var(--ease-2)}
+.fo-card:hover .fo-num{color:var(--gold3);letter-spacing:.28em}
+.fo-card h3{transition:transform .6s var(--ease)}
+.fo-card:hover h3{transform:translate3d(0,-2px,0)}
+
+/* project rows: number fills on hover, hairline sweeps */
+.fo-pn{transition:color .55s var(--ease-2)}
+.fo-prow:hover .fo-pn{color:var(--gold2)}
+.fo-prow::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--gold),rgba(201,162,75,0));
+  transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease)}
+.fo-prow:hover::after{transform:scaleX(1)}
+.fo-tags span{transition:border-color .35s var(--ease-2),color .35s var(--ease-2),transform .35s var(--ease-2)}
+.fo-prow:hover .fo-tags span{border-color:rgba(201,162,75,.45)}
+
+/* timeline rows */
+.fo-job h3,.fo-job .fo-org{transition:transform .6s var(--ease)}
+.fo-job:hover h3{transform:translate3d(4px,0,0)}
+.fo-job li::before{transition:width .45s var(--ease-2),background .45s}
+.fo-job:hover li::before{width:16px;background:var(--gold2)}
+
+/* buttons: magnetic + sheen */
+.fo-btn{transform:translate3d(var(--mx,0px),var(--my,0px),0);transition:background .4s var(--ease-2),color .4s var(--ease-2),border-color .4s var(--ease-2),transform .55s var(--ease-2);position:relative;overflow:hidden}
+.fo-btn:hover{transform:translate3d(var(--mx,0px),calc(var(--my,0px) - 2px),0)}
+.fo-btn::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 48%,transparent 66%);
+  transform:translate3d(-130%,0,0);transition:transform .85s var(--ease)}
+.fo-btn:hover::after{transform:translate3d(130%,0,0)}
+.fo-btn.is-solid::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,transparent 66%)}
+
+/* contact */
+.fo-mail{border-bottom-color:rgba(201,162,75,.35);position:relative}
+.fo-mail::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1px;background:linear-gradient(90deg,var(--gold),var(--gold3) 65%,rgba(246,227,176,0));
+  transform:scaleX(0);transform-origin:left;transition:transform 1.4s var(--ease) .2s}
+.fo-js .is-in .fo-mail::after{transform:scaleX(1)}
+.fo:not(.fo-js) .fo-mail::after{transform:scaleX(1)}
+.fo-social a{position:relative;transition:background .4s var(--ease-2),color .4s var(--ease-2),border-color .4s var(--ease-2),transform .55s var(--ease-2)}
+.fo-social a::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(230,195,110,.4);opacity:0;transform:scale(.82);transition:opacity .5s var(--ease-2),transform .6s var(--ease)}
+.fo-social a:hover::after{opacity:1;transform:scale(1)}
+.fo-social a:hover{transform:translate3d(0,-3px,0)}
+.fo-js .fo-social a{opacity:0;transform:translate3d(0,12px,0)}
+.fo-js .is-in .fo-social a{opacity:1;transform:translate3d(var(--mx,0px),var(--my,0px),0);transition:opacity .8s var(--ease),transform .8s var(--ease),background .4s var(--ease-2),color .4s var(--ease-2),border-color .4s var(--ease-2)}
+.fo-js .is-in .fo-social a:nth-child(1){transition-delay:.15s}
+.fo-js .is-in .fo-social a:nth-child(2){transition-delay:.27s}
+.fo-js .is-in .fo-social a:nth-child(3){transition-delay:.39s}
+.fo-js .is-in .fo-social a:hover{transform:translate3d(var(--mx,0px),calc(var(--my,0px) - 3px),0);transition-delay:0s}
+
+@keyframes fo-ch{from{transform:translate3d(0,112%,0) rotate(2.5deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes fo-rise{from{opacity:0;transform:translate3d(0,18px,0);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes fo-breathe{from{opacity:.45;transform:scale(.92)}to{opacity:1;transform:scale(1.06)}}
+@keyframes fo-grain{0%{background-position:0 0}33%{background-position:-60px 40px}66%{background-position:40px -50px}100%{background-position:0 0}}
+
+@media (max-width:767px){
+  .fo-grain{opacity:.035}
+  .fo-js .fo-rv{filter:none}
+  .fo-ch{animation-duration:1.1s}
+}
+@media (prefers-reduced-motion:reduce){
+  .fo-grain{animation:none}
+  .fo-w>span,.fo-js .fo-rv,.fo-js .fo-eyebrow,.fo-js .fo-social a{opacity:1!important;transform:none!important;filter:none!important;letter-spacing:inherit}
+  .fo-ch{opacity:1!important;transform:none!important}
+  .fo-mail::after{transform:scaleX(1)!important}
+}
+
+/* marquee edge fade + section rule draw */
+.fo-marquee{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+.fo-tl,.fo-proj{position:relative}
+.fo-tl::before,.fo-proj::before{content:"";position:absolute;left:0;right:0;top:-1px;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,var(--gold2),rgba(230,195,110,.08) 70%,rgba(230,195,110,0));transform:scaleX(0);transform-origin:left;
+  transition:transform 1.6s var(--ease) .12s}
+.is-sec .fo-tl::before,.is-sec .fo-proj::before{transform:scaleX(1)}
 </style></head><body>
 <div class="fo"><section class="fo-hero"><svg class="fo-svg" viewBox="0 0 640 420" fill="none" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><pattern id="fo-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#ffffff" stroke-opacity=".05"></path></pattern><linearGradient id="fo-gold" x1="0" x2="1"><stop offset="0" stop-color="#e6c36e"></stop><stop offset="1" stop-color="#b8892f"></stop></linearGradient></defs><rect width="640" height="420" fill="url(#fo-grid)"></rect><path class="fo-pipe fo-d1" d="M96 120H400V90H560" stroke="#6fb3d9"></path><path class="fo-pipe fo-d2" d="M96 150H370V180H560" stroke="#e0885a"></path><path class="fo-flow fo-f1" d="M96 120H400V90H560" stroke="#bfe4f6"></path><path class="fo-flow fo-f2" d="M560 180H370V150H96" stroke="#f6c3a4"></path><g class="fo-fade fo-d3"><rect x="40" y="96" width="56" height="78" rx="4" stroke="url(#fo-gold)" stroke-width="1.5"></rect><path d="M52 112H84M52 128H84M52 144H84M52 160H84" stroke="#c9a24b" stroke-opacity=".55"></path></g><g class="fo-fade fo-d4" transform="translate(240 135)"><circle r="24" stroke="url(#fo-gold)" stroke-width="1.5" fill="#0b1b2e"></circle><g class="fo-spin"><path d="M0 -15Q8 -6 0 0Q-8 -6 0 -15ZM13 8Q2 8 0 0Q6 -8 13 8ZM-13 8Q-2 8 0 0Q-6 -8 -13 8Z" fill="#c9a24b" fill-opacity=".8"></path></g></g><g class="fo-fade fo-d5"><rect x="560" y="70" width="60" height="130" rx="4" stroke="url(#fo-gold)" stroke-width="1.5"></rect><path d="M572 90H608M572 110H608M572 130H608M572 150H608M572 170H608" stroke="#c9a24b" stroke-opacity=".5"></path></g><path class="fo-pipe fo-d6" d="M560 250H300V330H120" stroke="#e8e2d2" stroke-opacity=".7" stroke-width="14"></path><path class="fo-pipe fo-d6" d="M300 250V300H380" stroke="#e8e2d2" stroke-opacity=".7" stroke-width="10"></path><rect class="fo-fade fo-d7" x="200" y="338" width="30" height="30" stroke="#c9a24b" stroke-opacity=".8"></rect><rect class="fo-fade fo-d7" x="260" y="338" width="30" height="30" stroke="#c9a24b" stroke-opacity=".8"></rect><rect class="fo-fade fo-d7" x="330" y="262" width="30" height="30" stroke="#c9a24b" stroke-opacity=".8"></rect><rect class="fo-fade fo-d7" x="420" y="262" width="30" height="30" stroke="#c9a24b" stroke-opacity=".8"></rect><path class="fo-flow fo-f3" d="M560 250H300V330H120" stroke="#ffffff" stroke-opacity=".5"></path><path class="fo-fade fo-d7" d="M96 60H400M96 54V66M400 54V66" stroke="#c9a24b" stroke-opacity=".6"></path></svg><div class="fo-hero-in"><div class="fo-kicker fo-line"><span>Mechanical Power Engineer · MEP design</span></div><h1 class="fo-name"><span class="fo-line"><span>Eslam</span></span><span class="fo-line"><span>Sadaka</span></span></h1><div class="fo-rule"></div><p class="fo-lead fo-line"><span>MEP design, Revit modelling, shop drawings and quantity take-offs for HVAC, firefighting, plumbing and medical gases systems, across all building types.</span></p><div class="fo-cta fo-fadeup"><a class="fo-btn is-solid" href="mailto:eslamsadaka01@gmail.com">Get in touch</a><a class="fo-btn" href="https://www.linkedin.com/in/eslam-sadaka/" target="_blank" rel="noreferrer">LinkedIn</a></div></div><div class="fo-scroll" aria-hidden="true"><i></i></div></section><div class="fo-marquee" aria-hidden="true"><div class="fo-track"><div class="fo-set"><span>ASHRAE<b></b></span><span>SMACNA<b></b></span><span>NFPA<b></b></span><span>Design<b></b></span><span>Modelling<b></b></span><span>Shop drawings<b></b></span><span>Quantity take-offs<b></b></span><span>As-built<b></b></span><span>Revit MEP<b></b></span><span>AutoCAD<b></b></span></div><div class="fo-set"><span>ASHRAE<b></b></span><span>SMACNA<b></b></span><span>NFPA<b></b></span><span>Design<b></b></span><span>Modelling<b></b></span><span>Shop drawings<b></b></span><span>Quantity take-offs<b></b></span><span>As-built<b></b></span><span>Revit MEP<b></b></span><span>AutoCAD<b></b></span></div></div></div><section class="fo-sec"><div class="fo-head fo-rv"><span class="fo-eyebrow">What I deliver</span><h2>Design, modelling, shop drawings and quantities.</h2></div><div class="fo-grid4"><article class="fo-card fo-rv" style="--i:0"><span class="fo-num">01</span><h3>Design</h3><p>Systems design, heat load calculations with HAP, duct and pipe sizing, and equipment technical selection.</p></article><article class="fo-card fo-rv" style="--i:1"><span class="fo-num">02</span><h3>Modelling</h3><p>MEP models in Revit and drawings in AutoCAD for HVAC, firefighting, plumbing and medical gases systems.</p></article><article class="fo-card fo-rv" style="--i:2"><span class="fo-num">03</span><h3>Shop drawings</h3><p>Mechanical shop drawings, and as-built drawings that document the installed systems.</p></article><article class="fo-card fo-rv" style="--i:3"><span class="fo-num">04</span><h3>Quantities</h3><p>Quantity take-offs from the drawings and models.</p></article></div><p class="fo-codes fo-rv">Familiar with ASHRAE, SMACNA, NFPA, and other codes and standards.</p></section><section class="fo-sec"><div class="fo-head fo-rv"><span class="fo-eyebrow">Experience</span><h2>Where I have worked.</h2></div><div class="fo-tl"><div class="fo-job fo-rv" style="--i:0"><div class="fo-when">Jul 2024 – Present</div><div class="fo-body"><h3>Mechanical Engineer</h3><div class="fo-org">Memaar Company</div><div class="fo-sub">Damanhur General Hospital · Red Crescent Hospital, Cairo</div><ul><li>Prepare mechanical shop drawings for HVAC, firefighting and medical gases systems.</li><li>Prepare as-built drawings documenting the installed systems.</li><li>Prepare quantity take-offs for the projects.</li></ul></div></div></div></section><section class="fo-sec"><div class="fo-head fo-rv"><span class="fo-eyebrow">Projects</span><h2>Selected work.</h2></div><div class="fo-proj"><article class="fo-prow fo-rv" style="--i:0"><span class="fo-pn">P01</span><div class="fo-pm"><h3>Damanhur General Hospital</h3><div class="fo-sub">Memaar Company</div></div><div class="fo-tags"><span>HVAC</span><span>Firefighting</span><span>Medical gases</span><span>Shop drawings</span><span>As-built drawings</span><span>Quantity take-offs</span></div></article><article class="fo-prow fo-rv" style="--i:1"><span class="fo-pn">P02</span><div class="fo-pm"><h3>Red Crescent Hospital, Cairo</h3><div class="fo-sub">Memaar Company</div></div><div class="fo-tags"><span>HVAC</span><span>Firefighting</span><span>Medical gases</span><span>Shop drawings</span><span>As-built drawings</span><span>Quantity take-offs</span></div></article></div></section><section class="fo-sec fo-two"><div class="fo-rv"><span class="fo-eyebrow">Software</span><div class="fo-chips"><span>AutoCAD</span><span>Revit MEP</span><span>HAP</span><span>AutoFluid</span><span>Duct Sizer</span><span>Pipe Sizer</span><span>Elite</span><span>Bentley HAMMER</span><span>Microsoft Office</span></div><span class="fo-eyebrow fo-mt">Strengths</span><div class="fo-chips is-quiet"><span>Heat load calculation</span><span>Duct and pipe sizing</span><span>Equipment technical selection</span><span>Shop drawings</span><span>As-built drawings</span><span>Quantity take-offs</span><span>Coordination with design teams</span></div></div><div class="fo-rv" style="--i:1"><span class="fo-eyebrow">Education</span><div class="fo-edu"><h3>B.Sc. Mechanical Power Engineering</h3><div class="fo-sub">Faculty of Engineering, Alexandria University · 2018 – 2023</div></div></div></section><section class="fo-contact"><div class="fo-rv"><span class="fo-eyebrow">Contact</span><h2>Let&#x27;s talk about your next project.</h2><a class="fo-mail" href="mailto:eslamsadaka01@gmail.com">eslamsadaka01@gmail.com</a><div class="fo-social"><a href="https://www.linkedin.com/in/eslam-sadaka/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.59 0 4.25 2.36 4.25 5.43v6.31zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.72v20.56C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.72V1.72C24 .77 23.2 0 22.22 0z"/></svg></a><a href="https://wa.me/201040818032" target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.05-.52-.099-.148-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/></svg></a><a href="mailto:eslamsadaka01@gmail.com" aria-label="Email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg></a></div><p class="fo-foot">Eslam Sadaka · Mechanical Power Engineer · Cairo and Alexandria, Egypt</p></div></section></div>
-<script>(function(){var el=document.querySelector('.fo');if(!el||!('IntersectionObserver' in window))return;
-if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-el.classList.add('fo-js');
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target);}});},{threshold:0.12,rootMargin:'0px 0px -6% 0px'});
-el.querySelectorAll('.fo-rv').forEach(function(n){io.observe(n);});})();</script></body></html>
+<script>(function(){
+  var fo=document.querySelector('.fo');
+  if(!fo) return;
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce) return;
+
+  var raf=window.requestAnimationFrame||function(f){return setTimeout(f,16);};
+  var clamp=function(v,a,b){return v<a?a:v>b?b:v;};
+
+  /* ---------- inject texture + progress + pointer ---------- */
+  var grain=document.createElement('div'); grain.className='fo-grain'; grain.setAttribute('aria-hidden','true');
+  var bar=document.createElement('div'); bar.className='fo-progress'; bar.setAttribute('aria-hidden','true');
+  var barI=document.createElement('i'); bar.appendChild(barI);
+  var ring=document.createElement('div'); ring.className='fo-cursor'; ring.setAttribute('aria-hidden','true');
+  var dot=document.createElement('div'); dot.className='fo-dot'; dot.setAttribute('aria-hidden','true');
+  fo.appendChild(grain); fo.appendChild(bar); fo.appendChild(ring); fo.appendChild(dot);
+
+  fo.classList.add('fo-js');
+
+  /* ---------- type splitting ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll('.fo-name .fo-line > span'),function(line,li){
+    var txt=line.textContent, frag=document.createDocumentFragment();
+    for(var i=0;i<txt.length;i++){
+      var c=txt.charAt(i);
+      var s=document.createElement('span');
+      s.className='fo-ch';
+      s.textContent=(c===' '?'\u00a0':c);
+      s.style.setProperty('--ci',i);
+      s.style.setProperty('--cd',(li*95)+'ms');
+      frag.appendChild(s);
+    }
+    line.textContent=''; line.appendChild(frag);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.fo-head h2, .fo-contact h2'),function(h){
+    var parts=h.textContent.split(/(\s+)/), frag=document.createDocumentFragment(), wi=0;
+    parts.forEach(function(p){
+      if(!p) return;
+      if(/^\s+$/.test(p)){ frag.appendChild(document.createTextNode(' ')); return; }
+      var w=document.createElement('span'); w.className='fo-w';
+      var inner=document.createElement('span'); inner.textContent=p;
+      w.style.setProperty('--wi',wi++);
+      w.appendChild(inner); frag.appendChild(w);
+    });
+    h.textContent=''; h.appendChild(frag);
+  });
+
+  /* ---------- reveals ---------- */
+  var targets=fo.querySelectorAll('.fo-rv');
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    },{threshold:.14,rootMargin:'0px 0px -6% 0px'});
+    Array.prototype.forEach.call(targets,function(n){io.observe(n);});
+    var secs=fo.querySelectorAll('.fo-sec');
+    var ioS=new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('is-sec'); ioS.unobserve(e.target); } });
+    },{threshold:.08});
+    Array.prototype.forEach.call(secs,function(n){ioS.observe(n);});
+  } else {
+    Array.prototype.forEach.call(targets,function(n){n.classList.add('is-in');});
+  }
+
+  /* ---------- scroll state ---------- */
+  var vh=window.innerHeight, docH=1;
+  var sy=window.pageYOffset||document.documentElement.scrollTop;
+  var prev=sy, vel=0, ly=sy, lv=0;
+  var heroSvg=fo.querySelector('.fo-svg'), heroIn=fo.querySelector('.fo-hero-in');
+  var track=fo.querySelector('.fo-track'), set=fo.querySelector('.fo-set');
+  var setW=0, mx=0, skew=0;
+  var heroH=1;
+
+  function measure(){
+    vh=window.innerHeight;
+    docH=Math.max(1,document.documentElement.scrollHeight-vh);
+    setW=set?set.getBoundingClientRect().width:0;
+    var hero=fo.querySelector('.fo-hero');
+    heroH=hero?hero.offsetHeight:1;
+  }
+  measure();
+  window.addEventListener('resize',measure);
+  window.addEventListener('load',measure);
+
+  window.addEventListener('scroll',function(){
+    sy=window.pageYOffset||document.documentElement.scrollTop;
+  },{passive:true});
+
+  /* ---------- pointer ---------- */
+  var hasFine=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var px=0,py=0,rx=0,ry=0,rs=1,rsT=1,seen=false;
+  if(hasFine){
+    window.addEventListener('pointermove',function(e){
+      px=e.clientX; py=e.clientY;
+      if(!seen){ seen=true; rx=px; ry=py; fo.classList.add('is-cursor'); }
+    },{passive:true});
+    window.addEventListener('pointerover',function(e){
+      var t=e.target;
+      var hot=t.closest?t.closest('a,button,.fo-card,.fo-prow,.fo-job'):null;
+      ring.classList.toggle('is-hot',!!hot);
+      rsT=hot?1.55:1;
+    },{passive:true});
+    window.addEventListener('pointerout',function(e){
+      if(!e.relatedTarget){ ring.classList.remove('is-hot'); rsT=1; }
+    },{passive:true});
+  }
+
+  /* magnetic buttons */
+  Array.prototype.forEach.call(fo.querySelectorAll('.fo-btn,.fo-social a'),function(el){
+    el.addEventListener('pointermove',function(e){
+      var r=el.getBoundingClientRect();
+      el.style.setProperty('--mx',((e.clientX-r.left-r.width/2)*0.18).toFixed(2)+'px');
+      el.style.setProperty('--my',((e.clientY-r.top-r.height/2)*0.22).toFixed(2)+'px');
+    });
+    el.addEventListener('pointerleave',function(){
+      el.style.setProperty('--mx','0px'); el.style.setProperty('--my','0px');
+    });
+  });
+
+  /* card spotlight */
+  Array.prototype.forEach.call(fo.querySelectorAll('.fo-card'),function(el){
+    el.addEventListener('pointermove',function(e){
+      var r=el.getBoundingClientRect();
+      el.style.setProperty('--mx',(e.clientX-r.left)+'px');
+      el.style.setProperty('--my',(e.clientY-r.top)+'px');
+    });
+  });
+
+  /* ---------- loop ---------- */
+  function frame(){
+    vel+=((sy-prev)-(vel))*0.18; prev=sy;
+    ly+=(sy-ly)*0.12; lv+=(vel-lv)*0.12;
+
+    var p=clamp(sy/docH,0,1);
+    barI.style.transform='scaleX('+p.toFixed(4)+')';
+
+    if(heroSvg){
+      var hs=clamp(ly/heroH,0,1.4);
+      heroSvg.style.transform='translate3d('+(Math.sin(Date.now()*0.00016)*10).toFixed(2)+'px,'+(ly*0.16).toFixed(2)+'px,0) scale('+(1.04+hs*0.05).toFixed(3)+')';
+    }
+    if(heroIn){
+      heroIn.style.transform='translate3d(0,'+(ly*-0.05).toFixed(2)+'px,0)';
+      heroIn.style.opacity=String(clamp(1-ly/(vh*0.95),0,1).toFixed(3));
+    }
+    if(track&&setW>0){
+      mx-=(0.55+Math.min(Math.abs(lv)*0.055,10));
+      if(mx<=-setW) mx+=setW;
+      var skT=clamp(lv*0.07,-7,7);
+      skew+=(skT-skew)*0.09;
+      track.style.transform='translate3d('+mx.toFixed(2)+'px,0,0) skewX('+skew.toFixed(2)+'deg)';
+    }
+    if(hasFine&&seen){
+      rx+=(px-rx)*0.18; ry+=(py-ry)*0.18;
+      rs+=(rsT-rs)*0.12;
+      ring.style.transform='translate3d('+rx.toFixed(2)+'px,'+ry.toFixed(2)+'px,0) scale('+rs.toFixed(3)+')';
+      dot.style.transform='translate3d('+px+'px,'+py+'px,0)';
+    }
+    raf(frame);
+  }
+  raf(frame);
+
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) measure(); });
+})();
+</script></body></html>
